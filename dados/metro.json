@@ -1,0 +1,8 @@
+{
+  "estacoes": [
+    { "sigla": "SE", "nome": "Sé", "bairro": "Centro", "linhas": ["Azul", "Vermelha"] },
+    { "sigla": "RE", "nome": "República", "bairro": "Centro", "linhas": ["Vermelha"] },
+    { "sigla": "PA", "nome": "Paraíso", "bairro": "Vila Mariana", "linhas": ["Azul"] },
+    { "sigla": "LI", "nome": "Liberdade", "bairro": "Liberdade", "linhas": ["Azul"] }
+  ]
+}
