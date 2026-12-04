@@ -1,8 +1,14 @@
 {
   "estacoes": [
-    { "sigla": "SE", "nome": "Sé", "bairro": "Centro", "linhas": ["Azul", "Vermelha"] },
-    { "sigla": "RE", "nome": "República", "bairro": "Centro", "linhas": ["Vermelha"] },
-    { "sigla": "PA", "nome": "Paraíso", "bairro": "Vila Mariana", "linhas": ["Azul"] },
-    { "sigla": "LI", "nome": "Liberdade", "bairro": "Liberdade", "linhas": ["Azul"] }
+    { "sigla": "A", "nome": "Estação A", "bairro": "Bairro A", "linhas": ["Azul", "Vermelha"] },
+    { "sigla": "B", "nome": "Estação B", "bairro": "Bairro B", "linhas": ["Vermelha"] },
+    { "sigla": "C", "nome": "Estação C", "bairro": "Bairro C", "linhas": ["Azul"] },
+    { "sigla": "D", "nome": "Estação D", "bairro": "Bairro D", "linhas": ["Azul"] }
+  ],
+  "trechos": [
+    { "origem": "A", "destino": "B", "distanciaKm": 5 },
+    { "origem": "A", "destino": "C", "distanciaKm": 4 },
+    { "origem": "C", "destino": "D", "distanciaKm": 3 },
+    { "origem": "B", "destino": "C", "distanciaKm": 10 }
   ]
 }
