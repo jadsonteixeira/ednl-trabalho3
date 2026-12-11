@@ -10,6 +10,6 @@ public class Main {
 
         ResultadoFloydWarshall resultado = FloydWarshall.executar(grafo, false);
 
-        new Menu(grafo, resultado).iniciar();
+        new Menu(caminho, grafo, resultado).iniciar();
     }
 }
