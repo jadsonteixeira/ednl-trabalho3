@@ -33,6 +33,7 @@ public class Menu {
         System.out.println("3 - Consultar menor caminho entre duas estações");
         System.out.println("4 - Mostrar matriz inicial e final");
         System.out.println("5 - Mostrar passo a passo do algoritmo");
+        System.out.println("6 - Medir tempo de execução");
         System.out.println("0 - Sair");
         System.out.print("Escolha uma opção: ");
     }
@@ -56,6 +57,7 @@ public class Menu {
             case 3 -> consultarCaminho();
             case 4 -> mostrarMatrizes();
             case 5 -> mostrarPassoAPasso();
+            case 6 -> medirTempo();
             case 0 -> System.out.println("Encerrando o programa...");
             default -> System.out.println("Opção inválida.");
         }
@@ -113,10 +115,13 @@ public class Menu {
             StringBuilder rota = new StringBuilder();
 
             for (int indice : caminho) {
+
                 if (rota.length() > 0) {
                     rota.append(" → ");
                 }
-                rota.append(grafo.getEstacoes().get(indice).getSigla());
+
+                Estacao estacao = grafo.getEstacoes().get(indice);
+                rota.append(estacao.getNome()).append(" (").append(estacao.getSigla()).append(")");
             }
 
             System.out.println("Rota: " + rota);
@@ -137,5 +142,34 @@ public class Menu {
 
         grafo.imprimirMatriz("Matriz inicial (M0)", grafo.getMatriz());
         FloydWarshall.executar(grafo, true); // executa de novo, agora imprimindo cada passo
+    }
+
+    private void medirTempo() {
+
+        final int REPETICOES = 1000;
+
+        grafo.imprimirMatriz("Matriz inicial (M0)", grafo.getMatriz());
+
+        // Medida 1: uma única execução (inclui o "aquecimento" da JVM)
+        long inicio = System.nanoTime();
+        ResultadoFloydWarshall resultadoMedido = FloydWarshall.executar(grafo, false);
+        long fim = System.nanoTime();
+        double primeiraExecucaoMs = (fim - inicio) / 1_000_000.0;
+
+        grafo.imprimirMatriz("Matriz final (menores distâncias)", resultadoMedido.getDistancias());
+
+        // Medida 2: média de várias execuções, mais estável
+        inicio = System.nanoTime();
+        for (int i = 0; i < REPETICOES; i++) {
+            FloydWarshall.executar(grafo, false);
+        }
+
+        fim = System.nanoTime();
+
+        double mediaMs = ((fim - inicio) / 1_000_000.0) / REPETICOES;
+
+        System.out.println("Estações no grafo: " + grafo.getTamanho());
+        System.out.printf("Tempo da primeira execução: %.3f ms%n", primeiraExecucaoMs);
+        System.out.printf("Tempo médio em %d execuções: %.4f ms%n", REPETICOES, mediaMs);
     }
 }
