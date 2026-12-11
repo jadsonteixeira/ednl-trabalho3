@@ -1,0 +1,140 @@
+package metro.gui;
+
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+import javafx.scene.layout.Region;
+import javafx.stage.StageStyle;
+
+public class TrilhusApp extends Application {
+
+    @Override
+    public void start(Stage palco) {
+        // Remove a barra do sistema: usamos a nossa (BarraTitulo)
+        palco.initStyle(StageStyle.UNDECORATED);
+
+        BorderPane raiz = new BorderPane();
+        raiz.setTop(new BarraTitulo(palco));
+        raiz.setCenter(criarConteudo());
+        raiz.setBottom(criarRodape());
+
+        Scene cena = new Scene(raiz, 1280, 720);
+        cena.getStylesheets().add(getClass().getResource("/css/trilhus.css").toExternalForm());
+
+        palco.setTitle("Trilhus - Metrô de São Paulo"); // aparece na barra de tarefas
+        palco.getIcons().add(carregarImagem("logo.png"));
+        palco.setScene(cena);
+        palco.show();
+    }
+
+    // Centro da tela: desenho da logo à esquerda, cartão do menu à direita
+    private HBox criarConteudo() {
+        // Painel vazio: a imagem de fundo (logo + cidade) é aplicada pelo CSS
+        StackPane ladoEsquerdo = new StackPane();
+        ladoEsquerdo.getStyleClass().add("lado-esquerdo");
+        HBox.setHgrow(ladoEsquerdo, Priority.ALWAYS);
+
+        VBox cartao = criarCartaoMenu();
+        HBox.setMargin(cartao, new Insets(24, 40, 24, 24));
+
+        HBox conteudo = new HBox(ladoEsquerdo, cartao);
+        conteudo.getStyleClass().add("conteudo");
+        conteudo.setAlignment(Pos.CENTER); // centraliza o cartão na vertical
+        return conteudo;
+    }
+
+    private VBox criarCartaoMenu() {
+        // Cabeçalho: trem + divisória + título e subtítulo
+        Region divisorCabecalho = new Region();
+        divisorCabecalho.getStyleClass().add("cartao-divisor");
+
+        Label titulo = new Label("Menu Principal");
+        titulo.getStyleClass().add("cartao-titulo");
+
+        Label subtitulo = new Label("Explore a rede do metrô e encontre os melhores caminhos!");
+        subtitulo.getStyleClass().add("cartao-subtitulo");
+
+        HBox cabecalho = new HBox(
+                criarImagem("menu-topo.png", 56),
+                divisorCabecalho,
+                new VBox(2, titulo, subtitulo));
+        cabecalho.getStyleClass().add("cartao-cabecalho");
+
+        // Itens do menu. A ação de cada um só escreve no console por enquanto.
+        VBox itens = new VBox(6,
+                criarItemMenu("menu1.png", "Listar estações",
+                        () -> System.out.println("Listar estações")),
+                criarItemMenu("menu2.png", "Listar trechos diretos",
+                        () -> System.out.println("Listar trechos diretos")),
+                criarItemMenu("menu3.png", "Consultar menor caminho\nentre duas estações",
+                        () -> System.out.println("Consultar caminho")),
+                criarItemMenu("menu4.png", "Mostrar matriz inicial e final",
+                        () -> System.out.println("Matrizes")),
+                criarItemMenu("menu5.png", "Mostrar passo a passo do algoritmo",
+                        () -> System.out.println("Passo a passo")),
+                criarItemMenu("menu6.png", "Medir tempo de execução",
+                        () -> System.out.println("Tempo")),
+                criarItemMenu("menu7.png", "Trocar arquivo de dados",
+                        () -> System.out.println("Trocar arquivo")),
+                criarItemMenu("menu8.png", "Sair", Platform::exit)
+        );
+        itens.getStyleClass().add("cartao-itens");
+
+        VBox cartao = new VBox(cabecalho, itens);
+        cartao.getStyleClass().add("cartao");
+        cartao.setPrefWidth(480);
+        cartao.setMinWidth(480);
+        cartao.setMaxHeight(Region.USE_PREF_SIZE); // altura só do tamanho do conteúdo
+        return cartao;
+    }
+
+    // Uma opção do menu: [ícone] | texto ............ [seta]
+    private HBox criarItemMenu(String arquivoIcone, String texto, Runnable acao) {
+        StackPane areaIcone = new StackPane(criarImagem(arquivoIcone, 34));
+        areaIcone.setMinWidth(56);
+        areaIcone.setPrefWidth(56); // largura fixa mantém todas as divisórias alinhadas
+
+        Region divisor = new Region();
+        divisor.getStyleClass().add("item-menu-divisor");
+        HBox.setMargin(divisor, new Insets(4, 0, 4, 0));
+
+        Label rotulo = new Label(texto);
+        rotulo.getStyleClass().add("item-menu-texto");
+        rotulo.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(rotulo, Priority.ALWAYS); // empurra a seta para a direita
+
+        HBox item = new HBox(14, areaIcone, divisor, rotulo, criarImagem("seta.png", 18));
+        item.getStyleClass().add("item-menu");
+        item.setOnMouseClicked(evento -> acao.run());
+        return item;
+    }
+
+    private HBox criarRodape() {
+        Label texto = new Label("Trilhus v1.0  |  Algoritmo: Floyd-Warshall");
+        texto.getStyleClass().add("rodape-texto");
+
+        HBox rodape = new HBox(texto);
+        rodape.getStyleClass().add("rodape");
+        return rodape;
+    }
+
+    private ImageView criarImagem(String arquivo, double altura) {
+        ImageView imagem = new ImageView(carregarImagem(arquivo));
+        imagem.setFitHeight(altura);
+        imagem.setPreserveRatio(true);
+        imagem.setSmooth(true);
+        return imagem;
+    }
+
+    private Image carregarImagem(String arquivo) {
+        return new Image(getClass().getResourceAsStream("/imagens/" + arquivo));
+    }
+}
