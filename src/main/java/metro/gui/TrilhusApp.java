@@ -85,13 +85,13 @@ public class TrilhusApp extends Application {
                 new VBox(2, titulo, subtitulo));
         cabecalho.getStyleClass().add("cartao-cabecalho");
 
-        // Itens do menu. A ação de cada um só escreve no console por enquanto.
+        // Itens do menu
         VBox itens = new VBox(6,
                 criarItemMenu("menu1.png", "Listar estações", this::abrirTelaEstacoes),
                 criarItemMenu("menu2.png", "Listar trechos diretos",
                         () -> System.out.println("Listar trechos diretos")),
                 criarItemMenu("menu3.png", "Consultar menor caminho\nentre duas estações",
-                        () -> System.out.println("Consultar caminho")),
+                        this::abrirTelaConsultaCaminho),
                 criarItemMenu("menu4.png", "Mostrar matriz inicial e final",
                         () -> System.out.println("Matrizes")),
                 criarItemMenu("menu5.png", "Mostrar passo a passo do algoritmo",
@@ -160,5 +160,9 @@ public class TrilhusApp extends Application {
 
     private void voltarParaInicio() {
         raiz.setCenter(telaInicial);
+    }
+
+    private void abrirTelaConsultaCaminho() {
+        raiz.setCenter(new TelaConsultaCaminho(grafo, resultado, this::voltarParaInicio));
     }
 }

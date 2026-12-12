@@ -134,7 +134,7 @@
     -fx-padding: 20 32 16 32;
 }
 
-.botao-voltar {
+.botao-voltar, .botao-secundario {
     -fx-background-color: white;
     -fx-background-radius: 12;
     -fx-border-color: #E3EAF4;
@@ -147,7 +147,7 @@
     -fx-effect: dropshadow(gaussian, rgba(11, 42, 91, 0.18), 10, 0.1, 0, 3);
 }
 
-.botao-voltar:hover {
+.botao-voltar:hover, .botao-secundario:hover {
     -fx-background-color: #EAF2FF;
     -fx-border-color: #1565C0;
 }
@@ -197,7 +197,10 @@
     -fx-font-weight: bold;
 }
 
-.table-row-cell:filled:selected {
+.table-row-cell:selected {
     -fx-background-color: #CFE2FF;
-    -fx-text-background-color: #0B2A5B;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: #0B2A5B;
 }
