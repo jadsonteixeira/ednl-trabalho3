@@ -1,5 +1,6 @@
 package metro;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -71,5 +72,20 @@ public class Grafo {
             System.out.println();
         }
         System.out.println();
+    }
+
+    public List<Trecho> getTrechosDiretos() {
+        List<Trecho> trechos = new ArrayList<>();
+        for (int i = 0; i < estacoes.size(); i++) {
+            for (int j = i + 1; j < estacoes.size(); j++) {
+                if (matriz[i][j] != INF) {
+                    trechos.add(new Trecho(
+                            estacoes.get(i).getSigla(),
+                            estacoes.get(j).getSigla(),
+                            matriz[i][j]));
+                }
+            }
+        }
+        return trechos;
     }
 }
