@@ -123,3 +123,81 @@
     -fx-text-fill: white;
     -fx-font-size: 14px;
 }
+
+/* ===== Telas internas ===== */
+.tela {
+    -fx-background-color: #F4F8FD;
+}
+
+.tela-cabecalho {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 20 32 16 32;
+}
+
+.botao-voltar {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #E3EAF4;
+    -fx-border-radius: 12;
+    -fx-text-fill: #0B2A5B;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 18 10 18;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(11, 42, 91, 0.18), 10, 0.1, 0, 3);
+}
+
+.botao-voltar:hover {
+    -fx-background-color: #EAF2FF;
+    -fx-border-color: #1565C0;
+}
+
+.tela-titulo {
+    -fx-text-fill: #0B2A5B;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.tela-subtitulo {
+    -fx-text-fill: #5B6B85;
+    -fx-font-size: 13px;
+}
+
+.painel {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-padding: 18;
+    -fx-effect: dropshadow(gaussian, rgba(11, 42, 91, 0.18), 18, 0.1, 0, 4);
+}
+
+.painel-titulo {
+    -fx-text-fill: #0B2A5B;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.painel-grafo {
+    -fx-background-color: #FAFCFF;
+    -fx-background-radius: 12;
+    -fx-border-color: #E3EAF4;
+    -fx-border-radius: 12;
+}
+
+/* Tabela */
+.table-view .column-header-background {
+    -fx-background-color: #0B2A5B;
+}
+
+.table-view .column-header {
+    -fx-background-color: #0B2A5B;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell:filled:selected {
+    -fx-background-color: #CFE2FF;
+    -fx-text-background-color: #0B2A5B;
+}

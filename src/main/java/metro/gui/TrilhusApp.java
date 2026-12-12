@@ -14,16 +14,33 @@ import javafx.stage.Stage;
 import javafx.scene.layout.Region;
 import javafx.stage.StageStyle;
 
+import metro.FloydWarshall;
+import metro.Grafo;
+import metro.LeitorGrafo;
+import metro.ResultadoFloydWarshall;
+
 public class TrilhusApp extends Application {
 
+    private Grafo grafo;
+    private ResultadoFloydWarshall resultado;
+    private BorderPane raiz;
+    private HBox telaInicial;
+
     @Override
-    public void start(Stage palco) {
+    public void start(Stage palco) throws Exception {
+
+        palco.initStyle(StageStyle.UNDECORATED);
+
+        grafo = LeitorGrafo.lerDeArquivo("dados/metro-10.json");
+        resultado = FloydWarshall.executar(grafo, false);
+
         // Remove a barra do sistema: usamos a nossa (BarraTitulo)
         palco.initStyle(StageStyle.UNDECORATED);
 
-        BorderPane raiz = new BorderPane();
+        raiz = new BorderPane();
+        telaInicial = criarConteudo();
         raiz.setTop(new BarraTitulo(palco));
-        raiz.setCenter(criarConteudo());
+        raiz.setCenter(telaInicial);
         raiz.setBottom(criarRodape());
 
         Scene cena = new Scene(raiz, 1280, 720);
@@ -70,8 +87,7 @@ public class TrilhusApp extends Application {
 
         // Itens do menu. A ação de cada um só escreve no console por enquanto.
         VBox itens = new VBox(6,
-                criarItemMenu("menu1.png", "Listar estações",
-                        () -> System.out.println("Listar estações")),
+                criarItemMenu("menu1.png", "Listar estações", this::abrirTelaEstacoes),
                 criarItemMenu("menu2.png", "Listar trechos diretos",
                         () -> System.out.println("Listar trechos diretos")),
                 criarItemMenu("menu3.png", "Consultar menor caminho\nentre duas estações",
@@ -136,5 +152,13 @@ public class TrilhusApp extends Application {
 
     private Image carregarImagem(String arquivo) {
         return new Image(getClass().getResourceAsStream("/imagens/" + arquivo));
+    }
+
+    private void abrirTelaEstacoes() {
+        raiz.setCenter(new TelaEstacoes(grafo, this::voltarParaInicio));
+    }
+
+    private void voltarParaInicio() {
+        raiz.setCenter(telaInicial);
     }
 }
