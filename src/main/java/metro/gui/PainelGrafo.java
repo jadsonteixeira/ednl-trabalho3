@@ -31,6 +31,7 @@ public class PainelGrafo extends Pane {
     private static final Color COR_DESTAQUE = Color.web("#1565C0");
 
     private final Grafo grafo;
+    private final double[][] posicoes;
 
     private int indiceSelecionado = -1;          // estação escolhida (destaca os trechos ligados a ela)
     private List<Integer> caminho = List.of();   // caminho destacado, na ordem (vazio = nenhum)
@@ -38,6 +39,7 @@ public class PainelGrafo extends Pane {
 
     public PainelGrafo(Grafo grafo) {
         this.grafo = grafo;
+        this.posicoes = LayoutForcas.calcular(grafo); // >>> ADICIONAR: calcula onde cada estação fica
         getStyleClass().add("painel-grafo");
         setMinSize(0, 0);
 
@@ -78,16 +80,18 @@ public class PainelGrafo extends Pane {
         boolean poucasEstacoes = total <= 20;
         double raioVertice = poucasEstacoes ? 15 : 10;   // com muitas estações, círculos menores
         double tamanhoFonte = poucasEstacoes ? 11 : 8;
-        double raioCircunferencia = Math.min(largura, altura) / 2 - raioVertice - 25;
 
-        // Layout circular: cada estação ganha uma posição numa circunferência
+        // Agora usamos as posições do LayoutForcas, convertidas de 0..1 para pixels.
+        double margem = raioVertice + 25;
         double[] x = new double[total];
         double[] y = new double[total];
         for (int i = 0; i < total; i++) {
-            double angulo = 2 * Math.PI * i / total - Math.PI / 2; // a primeira fica no topo
-            x[i] = largura / 2 + raioCircunferencia * Math.cos(angulo);
-            y[i] = altura / 2 + raioCircunferencia * Math.sin(angulo);
+            x[i] = margem + posicoes[i][0] * (largura - 2 * margem);
+            y[i] = margem + posicoes[i][1] * (altura - 2 * margem);
         }
+
+        LayoutForcas.afastarSobrepostas(x, y, 2 * raioVertice + 8,
+                margem, largura - margem, margem, altura - margem);
 
         // 1º as arestas (ficam atrás dos círculos)
         for (Trecho trecho : grafo.getTrechosDiretos()) {
