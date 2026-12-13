@@ -22,6 +22,10 @@ import metro.MedidorTempo.Medicao;
 public class TelaTempo extends VBox {
 
     private static final String PASTA_DADOS = "dados";
+
+    // >>> AJUSTE AQUI: a comparação usa só estes três arquivos (qualquer outro .json da pasta é ignorado)
+    private static final List<String> ARQUIVOS = List.of("metro-10.json", "metro-20.json", "metro-50.json");
+
     private static final int REPETICOES = 1000; // execuções em cada lote de medição
 
     private final TableView<Medicao> tabela = new TableView<>();
@@ -30,8 +34,8 @@ public class TelaTempo extends VBox {
     private final Label resumo = new Label();
     private final Button botaoMedir = new Button("Medir novamente");
 
-    // Guardamos o resultado para calcular as colunas "× o menor" (o primeiro é o menor grafo)
-    private List<Medicao> medicoes = List.of();
+    // >>> AJUSTE AQUI: o campo "medicoes" e o método "menor()" foram removidos,
+    // pois só serviam para as colunas "× o menor", que saíram da tabela.
 
     public TelaTempo(Runnable aoVoltar) {
         getStyleClass().add("tela");
@@ -42,7 +46,7 @@ public class TelaTempo extends VBox {
         getChildren().addAll(
                 Componentes.criarCabecalho(
                         "Medir tempo de execução",
-                        "O Floyd-Warshall é executado em cada arquivo da pasta e os tempos são comparados",
+                        "O Floyd-Warshall é executado em cada arquivo e os tempos são comparados",
                         aoVoltar),
                 corpo);
 
@@ -70,14 +74,15 @@ public class TelaTempo extends VBox {
         resumo.setStyle("-fx-font-size: 16px;"); // o estilo "destaque" é grande demais para uma frase
         resumo.setWrapText(true);
 
-        Label nota = new Label("Cada tempo é a mediana de " + MedidorTempo.LOTES + " lotes de " + REPETICOES
-                + " execuções, medidos depois de um aquecimento da JVM. Por isso os valores variam"
-                + " um pouco de uma medição para outra. (1 ms = 1.000 µs)");
+        // >>> AJUSTE AQUI: texto da nota agora fala em segundos (antes citava microssegundos)
+        Label nota = new Label("Tempos em segundos, por execução do algoritmo. Cada tempo é a mediana de "
+                + MedidorTempo.LOTES + " lotes de " + REPETICOES + " execuções, medidos depois de um"
+                + " aquecimento da JVM. Por isso os valores variam um pouco de uma medição para outra.");
         nota.getStyleClass().add("resultado-info");
         nota.setWrapText(true);
 
         VBox painel = new VBox(14,
-                Componentes.criarTituloPainel("Floyd-Warshall em cada arquivo da pasta \"" + PASTA_DADOS + "\""),
+                Componentes.criarTituloPainel("Comparação do Floyd-Warshall entre os arquivos"),
                 barraStatus,
                 criarTabela(),
                 resumo,
@@ -93,20 +98,22 @@ public class TelaTempo extends VBox {
     }
 
     private TableView<Medicao> criarTabela() {
-        tabela.getColumns().add(criarColuna("Arquivo", 180, false, m -> m.arquivo()));
-        tabela.getColumns().add(criarColuna("Estações (n)", 110, true, m -> String.valueOf(m.estacoes())));
-        tabela.getColumns().add(criarColuna("Trechos", 100, true, m -> String.valueOf(m.trechos())));
-        tabela.getColumns().add(criarColuna("Operações (n³)", 150, true,
+        // >>> AJUSTE AQUI: agora são só 4 colunas (saíram Trechos, "Tempo × o menor" e "n³ × o menor"),
+        // e o tempo médio aparece em segundos (microssegundos dividido por 1.000.000)
+        tabela.getColumns().add(criarColuna("Arquivo", 300, false, m -> m.arquivo()));
+        tabela.getColumns().add(criarColuna("Estações (n)", 240, true, m -> String.valueOf(m.estacoes())));
+        tabela.getColumns().add(criarColuna("Operações (n³)", 290, true,
                 m -> String.format("%,d", operacoes(m.estacoes()))));
-        tabela.getColumns().add(criarColuna("Tempo médio", 150, true,
-                m -> String.format("%.1f µs", m.mediaMicros())));
-        tabela.getColumns().add(criarColuna("Tempo (× o menor)", 160, true,
-                m -> String.format("%.1f×", m.mediaMicros() / menor().mediaMicros())));
-        tabela.getColumns().add(criarColuna("n³ (× o menor)", 150, true,
-                m -> String.format("%.0f×", (double) operacoes(m.estacoes()) / operacoes(menor().estacoes()))));
+        tabela.getColumns().add(criarColuna("Tempo médio", 340, true,
+                m -> String.format("%.7f s", m.mediaMicros() / 1_000_000.0)));
 
         tabela.setPlaceholder(new Label("Aguardando a medição..."));
-        tabela.setPrefHeight(230);
+
+        // >>> AJUSTE AQUI: tabela maior (antes: altura 230 e letra e linhas no tamanho padrão)
+        tabela.setStyle("-fx-font-size: 17px;"); // letra maior
+        tabela.setFixedCellSize(56);             // altura de cada linha
+        tabela.setPrefHeight(300);               // altura total da tabela
+        tabela.setMinHeight(300);
         return tabela;
     }
 
@@ -136,7 +143,8 @@ public class TelaTempo extends VBox {
         Task<List<Medicao>> tarefa = new Task<>() {
             @Override
             protected List<Medicao> call() {
-                return MedidorTempo.medirPasta(PASTA_DADOS, REPETICOES);
+                // >>> AJUSTE AQUI: antes chamava MedidorTempo.medirPasta(PASTA_DADOS, REPETICOES)
+                return MedidorTempo.medirArquivos(PASTA_DADOS, ARQUIVOS, REPETICOES);
             }
         };
 
@@ -156,12 +164,13 @@ public class TelaTempo extends VBox {
     }
 
     private void mostrarResultado(List<Medicao> resultado, double segundos) {
-        medicoes = resultado;
+        // >>> AJUSTE AQUI: removida a linha "medicoes = resultado;"
         tabela.getItems().setAll(resultado);
         finalizar();
 
         if (resultado.isEmpty()) {
-            status.setText("Nenhum arquivo .json válido na pasta \"" + PASTA_DADOS + "\".");
+            status.setText("Nenhum dos arquivos " + ARQUIVOS + " foi encontrado na pasta \""
+                    + PASTA_DADOS + "\".");
             return;
         }
         status.setText(String.format("Medição concluída em %.1f s.", segundos));
@@ -184,10 +193,6 @@ public class TelaTempo extends VBox {
     }
 
     // ===== Apoio =====
-
-    private Medicao menor() {
-        return medicoes.get(0);
-    }
 
     private long operacoes(int estacoes) {
         return (long) estacoes * estacoes * estacoes; // o Floyd-Warshall tem 3 laços aninhados: n × n × n

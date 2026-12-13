@@ -15,21 +15,15 @@ public class MedidorTempo {
     public record Medicao(String arquivo, int estacoes, int trechos, int repeticoes, double mediaMicros) { }
 
     // Mede o Floyd-Warshall em cada .json da pasta, do menor para o maior grafo
-    public static List<Medicao> medirPasta(String pasta, int repeticoes) {
+    public static List<Medicao> medirArquivos(String pasta, List<String> nomesDosArquivos, int repeticoes) {
         List<Medicao> medicoes = new ArrayList<>();
 
-        File[] arquivos = new File(pasta).listFiles((diretorio, nome) -> nome.endsWith(".json"));
-        if (arquivos == null) {
-            return medicoes; // pasta não encontrada
-        }
-        Arrays.sort(arquivos);
-
-        for (File arquivo : arquivos) {
+        for (String nome : nomesDosArquivos) {
             try {
-                Grafo grafo = LeitorGrafo.lerDeArquivo(arquivo.getPath());
-                medicoes.add(medir(arquivo.getName(), grafo, repeticoes));
+                Grafo grafo = LeitorGrafo.lerDeArquivo(new File(pasta, nome).getPath());
+                medicoes.add(medir(nome, grafo, repeticoes));
             } catch (Exception e) {
-                // arquivo inválido: fica de fora da comparação
+                // arquivo ausente ou inválido: fica de fora da comparação
             }
         }
 
