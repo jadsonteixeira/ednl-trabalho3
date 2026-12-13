@@ -88,8 +88,8 @@ public class TrilhusApp extends Application {
         // Itens do menu
         VBox itens = new VBox(6,
                 criarItemMenu("menu1.png", "Listar estações", this::abrirTelaEstacoes),
-                criarItemMenu("menu2.png", "Listar trechos diretos",
-                        () -> System.out.println("Listar trechos diretos")),
+                // >>> AJUSTE AQUI: antes era () -> System.out.println("Listar trechos diretos")
+                criarItemMenu("menu2.png", "Listar trechos diretos", this::abrirTelaTrechos),
                 criarItemMenu("menu3.png", "Consultar menor caminho\nentre duas estações",
                         this::abrirTelaConsultaCaminho),
                 criarItemMenu("menu4.png", "Mostrar matriz inicial e final",
@@ -164,5 +164,9 @@ public class TrilhusApp extends Application {
 
     private void abrirTelaConsultaCaminho() {
         raiz.setCenter(new TelaConsultaCaminho(grafo, resultado, this::voltarParaInicio));
+    }
+
+    private void abrirTelaTrechos() {
+        raiz.setCenter(new TelaTrechos(grafo, this::voltarParaInicio));
     }
 }
