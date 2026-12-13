@@ -23,8 +23,8 @@ public class ResultadoFloydWarshall {
         return distancias[origem][destino];
     }
 
-    // Devolve os índices das estações do caminho, na ordem. Lista vazia = não existe caminho.
     public List<Integer> reconstruirCaminho(int origem, int destino) {
+
         List<Integer> caminho = new ArrayList<>();
 
         if (distancias[origem][destino] == Grafo.INF) {
@@ -36,15 +36,16 @@ public class ResultadoFloydWarshall {
         if (origem != destino) {
             caminho.add(destino);
         }
+
         return caminho;
     }
 
-    // Adiciona, em ordem, só as estações que ficam ENTRE a origem e o destino
     private void adicionarEstacoesEntre(int origem, int destino, List<Integer> caminho) {
+
         int intermediaria = intermediarias[origem][destino];
 
         if (intermediaria == SEM_INTERMEDIARIA) {
-            return; // trecho direto, não há ninguém no meio
+            return;
         }
 
         adicionarEstacoesEntre(origem, intermediaria, caminho);

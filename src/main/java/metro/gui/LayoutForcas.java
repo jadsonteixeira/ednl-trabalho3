@@ -6,15 +6,6 @@ import java.util.Random;
 import metro.Grafo;
 import metro.Trecho;
 
-/**
- * Calcula a posição de cada estação no desenho do grafo.
- *
- * Ideia (algoritmo de Fruchterman-Reingold): o grafo vira um sistema de "ímãs e molas".
- *  - todas as estações se repelem, como ímãs com o mesmo polo;
- *  - estações ligadas por um trecho se atraem, como se houvesse uma mola entre elas.
- * Depois de várias rodadas o sistema se acomoda: estações ligadas ficam perto,
- * e as outras ficam espalhadas pela tela.
- */
 public class LayoutForcas {
 
     private static final int TENTATIVAS = 10; // testamos 10 pontos de partida e ficamos com o melhor

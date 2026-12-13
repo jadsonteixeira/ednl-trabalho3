@@ -8,14 +8,13 @@ import java.util.List;
 
 public class MedidorTempo {
 
-    public static final long AQUECIMENTO_MS = 300; // tempo rodando o algoritmo antes de medir
-    public static final int LOTES = 5;             // quantos lotes de medição por arquivo
+    public static final long AQUECIMENTO_MS = 300;
+    public static final int LOTES = 5;
 
-    // Resultado da medição de um arquivo
     public record Medicao(String arquivo, int estacoes, int trechos, int repeticoes, double mediaMicros) { }
 
-    // Mede o Floyd-Warshall em cada .json da pasta, do menor para o maior grafo
     public static List<Medicao> medirArquivos(String pasta, List<String> nomesDosArquivos, int repeticoes) {
+
         List<Medicao> medicoes = new ArrayList<>();
 
         for (String nome : nomesDosArquivos) {
@@ -23,24 +22,22 @@ public class MedidorTempo {
                 Grafo grafo = LeitorGrafo.lerDeArquivo(new File(pasta, nome).getPath());
                 medicoes.add(medir(nome, grafo, repeticoes));
             } catch (Exception e) {
-                // arquivo ausente ou inválido: fica de fora da comparação
+
             }
         }
 
         medicoes.sort(Comparator.comparingInt(Medicao::estacoes));
+
         return medicoes;
     }
 
-    // Mede o tempo médio de uma execução do Floyd-Warshall sobre o grafo, em microssegundos
     public static Medicao medir(String nomeArquivo, Grafo grafo, int repeticoes) {
-        // Aquecimento: a JVM só otimiza o código depois de executá-lo várias vezes.
-        // Sem isso, o primeiro arquivo medido pareceria muito mais lento do que é.
+
         long limite = System.nanoTime() + AQUECIMENTO_MS * 1_000_000L;
         while (System.nanoTime() < limite) {
             FloydWarshall.executar(grafo, false);
         }
 
-        // Mede em vários lotes e fica com a mediana, para um valor ruim isolado não distorcer
         double[] mediasDosLotes = new double[LOTES];
         for (int lote = 0; lote < LOTES; lote++) {
             long inicio = System.nanoTime();

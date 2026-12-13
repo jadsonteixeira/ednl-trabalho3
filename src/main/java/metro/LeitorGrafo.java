@@ -9,7 +9,6 @@ import java.util.List;
 
 public class LeitorGrafo {
 
-    // Espelha a estrutura do JSON: uma lista de estações e uma lista de trechos
     private record DadosMetro(List<Estacao> estacoes, List<Trecho> trechos) {}
 
     public static Grafo lerDeArquivo(String caminho) throws IOException {

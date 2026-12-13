@@ -89,7 +89,6 @@ public class TrilhusApp extends Application {
                 criarItemMenu("menu3.png", "Consultar menor caminho\nentre duas estações",
                         this::abrirTelaConsultaCaminho),
                 criarItemMenu("menu4.png", "Mostrar matriz inicial e final", this::abrirTelaMatrizes),
-                // >>> AJUSTE AQUI: antes era () -> System.out.println("Passo a passo")
                 criarItemMenu("menu5.png", "Mostrar passo a passo do algoritmo", this::abrirTelaPassoAPasso),
                 criarItemMenu("menu6.png", "Medir tempo de execução", this::abrirTelaTempo),
                 criarItemMenu("menu7.png", "Trocar arquivo de dados", this::abrirTelaTrocarArquivo),

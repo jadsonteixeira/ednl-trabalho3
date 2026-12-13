@@ -51,7 +51,7 @@ public class Menu {
         try {
             return Integer.parseInt(entrada.nextLine().trim());
         } catch (NumberFormatException e) {
-            return -1; // qualquer coisa que não seja número cai em "opção inválida"
+            return -1;
         }
     }
 
@@ -137,7 +137,7 @@ public class Menu {
             System.out.printf("Distância total: %.1f km%n", resultado.getDistancia(origem, destino));
 
         } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage()); // sigla que não existe no grafo
+            System.out.println(e.getMessage());
         }
     }
 
@@ -150,7 +150,7 @@ public class Menu {
     private void mostrarPassoAPasso() {
 
         grafo.imprimirMatriz("Matriz inicial (M0)", grafo.getMatriz());
-        FloydWarshall.executar(grafo, true); // executa de novo, agora imprimindo cada passo
+        FloydWarshall.executar(grafo, true);
     }
 
     private void medirTempo() {
@@ -159,7 +159,6 @@ public class Menu {
 
         grafo.imprimirMatriz("Matriz inicial (M0)", grafo.getMatriz());
 
-        // Medida 1: uma única execução (inclui o "aquecimento" da JVM)
         long inicio = System.nanoTime();
         ResultadoFloydWarshall resultadoMedido = FloydWarshall.executar(grafo, false);
         long fim = System.nanoTime();
@@ -167,7 +166,6 @@ public class Menu {
 
         grafo.imprimirMatriz("Matriz final (menores distâncias)", resultadoMedido.getDistancias());
 
-        // Medida 2: média de várias execuções, mais estável
         inicio = System.nanoTime();
         for (int i = 0; i < REPETICOES; i++) {
             FloydWarshall.executar(grafo, false);
@@ -191,7 +189,7 @@ public class Menu {
             return;
         }
 
-        Arrays.sort(arquivos); // ordem alfabética: metro-10, metro-20, metro-50
+        Arrays.sort(arquivos);
 
         System.out.println("Arquivos disponíveis:");
         for (int i = 0; i < arquivos.length; i++) {
@@ -212,7 +210,6 @@ public class Menu {
             Grafo novoGrafo = LeitorGrafo.lerDeArquivo(novoCaminho);
             ResultadoFloydWarshall novoResultado = FloydWarshall.executar(novoGrafo, false);
 
-            // Só troca depois que o novo arquivo foi lido e processado com sucesso
             grafo = novoGrafo;
             resultado = novoResultado;
             caminhoAtual = novoCaminho;
