@@ -92,8 +92,8 @@ public class TrilhusApp extends Application {
                         () -> System.out.println("Matrizes")),
                 criarItemMenu("menu5.png", "Mostrar passo a passo do algoritmo",
                         () -> System.out.println("Passo a passo")),
-                criarItemMenu("menu6.png", "Medir tempo de execução",
-                        () -> System.out.println("Tempo")),
+                // >>> AJUSTE AQUI: antes era () -> System.out.println("Tempo")
+                criarItemMenu("menu6.png", "Medir tempo de execução", this::abrirTelaTempo),
                 criarItemMenu("menu7.png", "Trocar arquivo de dados", this::abrirTelaTrocarArquivo),
                 criarItemMenu("menu8.png", "Sair", Platform::exit)
         );
@@ -181,5 +181,9 @@ public class TrilhusApp extends Application {
         resultado = FloydWarshall.executar(novoGrafo, false);
         arquivoAtual = caminho;
         atualizarRodape();
+    }
+
+    private void abrirTelaTempo() {
+        raiz.setCenter(new TelaTempo(this::voltarParaInicio));
     }
 }
