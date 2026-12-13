@@ -5,19 +5,17 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
-import javafx.scene.layout.Region;
 import javafx.stage.StageStyle;
-
 import metro.FloydWarshall;
 import metro.Grafo;
 import metro.LeitorGrafo;
 import metro.ResultadoFloydWarshall;
+import java.nio.file.Path;
 
 public class TrilhusApp extends Application {
 
@@ -25,17 +23,16 @@ public class TrilhusApp extends Application {
     private ResultadoFloydWarshall resultado;
     private BorderPane raiz;
     private HBox telaInicial;
+    private String arquivoAtual;
+    private Label rotuloRodape;
 
     @Override
     public void start(Stage palco) throws Exception {
-
         palco.initStyle(StageStyle.UNDECORATED);
 
-        grafo = LeitorGrafo.lerDeArquivo("dados/metro-10.json");
+        arquivoAtual = "dados/metro-10.json";
+        grafo = LeitorGrafo.lerDeArquivo(arquivoAtual);
         resultado = FloydWarshall.executar(grafo, false);
-
-        // Remove a barra do sistema: usamos a nossa (BarraTitulo)
-        palco.initStyle(StageStyle.UNDECORATED);
 
         raiz = new BorderPane();
         telaInicial = criarConteudo();
@@ -88,7 +85,6 @@ public class TrilhusApp extends Application {
         // Itens do menu
         VBox itens = new VBox(6,
                 criarItemMenu("menu1.png", "Listar estações", this::abrirTelaEstacoes),
-                // >>> AJUSTE AQUI: antes era () -> System.out.println("Listar trechos diretos")
                 criarItemMenu("menu2.png", "Listar trechos diretos", this::abrirTelaTrechos),
                 criarItemMenu("menu3.png", "Consultar menor caminho\nentre duas estações",
                         this::abrirTelaConsultaCaminho),
@@ -98,8 +94,7 @@ public class TrilhusApp extends Application {
                         () -> System.out.println("Passo a passo")),
                 criarItemMenu("menu6.png", "Medir tempo de execução",
                         () -> System.out.println("Tempo")),
-                criarItemMenu("menu7.png", "Trocar arquivo de dados",
-                        () -> System.out.println("Trocar arquivo")),
+                criarItemMenu("menu7.png", "Trocar arquivo de dados", this::abrirTelaTrocarArquivo),
                 criarItemMenu("menu8.png", "Sair", Platform::exit)
         );
         itens.getStyleClass().add("cartao-itens");
@@ -134,10 +129,11 @@ public class TrilhusApp extends Application {
     }
 
     private HBox criarRodape() {
-        Label texto = new Label("Trilhus v1.0  |  Algoritmo: Floyd-Warshall");
-        texto.getStyleClass().add("rodape-texto");
+        rotuloRodape = new Label();
+        rotuloRodape.getStyleClass().add("rodape-texto");
+        atualizarRodape();
 
-        HBox rodape = new HBox(texto);
+        HBox rodape = new HBox(rotuloRodape);
         rodape.getStyleClass().add("rodape");
         return rodape;
     }
@@ -168,5 +164,22 @@ public class TrilhusApp extends Application {
 
     private void abrirTelaTrechos() {
         raiz.setCenter(new TelaTrechos(grafo, this::voltarParaInicio));
+    }
+
+    private void atualizarRodape() {
+        String nomeArquivo = Path.of(arquivoAtual).getFileName().toString();
+        rotuloRodape.setText("Trilhus v1.0  |  Algoritmo: Floyd-Warshall  |  Arquivo: "
+                + nomeArquivo + " (" + grafo.getTamanho() + " estações)");
+    }
+
+    private void abrirTelaTrocarArquivo() {
+        raiz.setCenter(new TelaTrocarArquivo(arquivoAtual, this::usarArquivo, this::voltarParaInicio));
+    }
+
+    private void usarArquivo(String caminho, Grafo novoGrafo) {
+        grafo = novoGrafo;
+        resultado = FloydWarshall.executar(novoGrafo, false);
+        arquivoAtual = caminho;
+        atualizarRodape();
     }
 }
