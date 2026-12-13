@@ -266,3 +266,38 @@
 .botao-principal:hover {
     -fx-background-color: #1565C0;
 }
+
+/* ===== Tela das matrizes ===== */
+.matriz-cabecalho {
+    -fx-background-color: #0B2A5B;
+    -fx-background-radius: 6;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.matriz-celula {
+    -fx-background-color: #F4F8FD;
+    -fx-background-radius: 6;
+    -fx-text-fill: #0B2A5B;
+    -fx-font-size: 13px;
+}
+
+.matriz-diagonal {
+    -fx-background-color: #E3EAF4;
+    -fx-text-fill: #8A97AD;
+}
+
+.matriz-infinito {
+    -fx-text-fill: #8A97AD;
+}
+
+.matriz-descoberta {
+    -fx-background-color: #CFE2FF;
+    -fx-font-weight: bold;
+}
+
+.matriz-melhorada {
+    -fx-background-color: #FFE0A3;
+    -fx-font-weight: bold;
+}
