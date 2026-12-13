@@ -88,10 +88,9 @@ public class TrilhusApp extends Application {
                 criarItemMenu("menu2.png", "Listar trechos diretos", this::abrirTelaTrechos),
                 criarItemMenu("menu3.png", "Consultar menor caminho\nentre duas estações",
                         this::abrirTelaConsultaCaminho),
-                // >>> AJUSTE AQUI: antes era () -> System.out.println("Matrizes")
                 criarItemMenu("menu4.png", "Mostrar matriz inicial e final", this::abrirTelaMatrizes),
-                criarItemMenu("menu5.png", "Mostrar passo a passo do algoritmo",
-                        () -> System.out.println("Passo a passo")),
+                // >>> AJUSTE AQUI: antes era () -> System.out.println("Passo a passo")
+                criarItemMenu("menu5.png", "Mostrar passo a passo do algoritmo", this::abrirTelaPassoAPasso),
                 criarItemMenu("menu6.png", "Medir tempo de execução", this::abrirTelaTempo),
                 criarItemMenu("menu7.png", "Trocar arquivo de dados", this::abrirTelaTrocarArquivo),
                 criarItemMenu("menu8.png", "Sair", Platform::exit)
@@ -188,5 +187,9 @@ public class TrilhusApp extends Application {
 
     private void abrirTelaMatrizes() {
         raiz.setCenter(new TelaMatrizes(this::voltarParaInicio));
+    }
+
+    private void abrirTelaPassoAPasso() {
+        raiz.setCenter(new TelaPassoAPasso(this::voltarParaInicio));
     }
 }
