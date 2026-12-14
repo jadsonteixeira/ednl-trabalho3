@@ -75,6 +75,7 @@ public class Grafo {
     }
 
     public List<Trecho> getTrechosDiretos() {
+
         List<Trecho> trechos = new ArrayList<>();
         for (int i = 0; i < estacoes.size(); i++) {
             for (int j = i + 1; j < estacoes.size(); j++) {
@@ -86,6 +87,7 @@ public class Grafo {
                 }
             }
         }
+
         return trechos;
     }
 }

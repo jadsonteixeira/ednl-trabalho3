@@ -204,3 +204,112 @@
 .table-row-cell:selected .table-cell {
     -fx-text-fill: #0B2A5B;
 }
+
+/* ===== Tela de trocar arquivo ===== */
+.cartao-arquivo {
+    -fx-background-color: #F4F8FD;
+    -fx-background-radius: 14;
+    -fx-border-color: #E3EAF4;
+    -fx-border-radius: 14;
+    -fx-padding: 14 18 14 14;
+}
+
+.cartao-arquivo-em-uso {
+    -fx-background-color: #EFFAF3;
+    -fx-border-color: #0A9B4B;
+    -fx-border-width: 2;
+}
+
+.arquivo-numero {
+    -fx-background-color: #0B2A5B;
+    -fx-background-radius: 14;
+    -fx-min-width: 56;
+    -fx-pref-width: 56;
+    -fx-min-height: 56;
+    -fx-pref-height: 56;
+    -fx-alignment: CENTER;
+    -fx-text-fill: white;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.arquivo-nome {
+    -fx-text-fill: #0B2A5B;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.arquivo-detalhe {
+    -fx-text-fill: #5B6B85;
+    -fx-font-size: 13px;
+}
+
+.etiqueta-em-uso {
+    -fx-background-color: #0A9B4B;
+    -fx-background-radius: 12;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 14 5 14;
+}
+
+.botao-principal {
+    -fx-background-color: #0B2A5B;
+    -fx-background-radius: 12;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 18 10 18;
+    -fx-cursor: hand;
+}
+
+.botao-principal:hover {
+    -fx-background-color: #1565C0;
+}
+
+/* ===== Tela das matrizes ===== */
+.matriz-cabecalho {
+    -fx-background-color: #0B2A5B;
+    -fx-background-radius: 6;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.matriz-celula {
+    -fx-background-color: #F4F8FD;
+    -fx-background-radius: 6;
+    -fx-text-fill: #0B2A5B;
+    -fx-font-size: 13px;
+}
+
+.matriz-diagonal {
+    -fx-background-color: #E3EAF4;
+    -fx-text-fill: #8A97AD;
+}
+
+.matriz-infinito {
+    -fx-text-fill: #8A97AD;
+}
+
+.matriz-descoberta {
+    -fx-background-color: #CFE2FF;
+    -fx-font-weight: bold;
+}
+
+.matriz-melhorada {
+    -fx-background-color: #FFE0A3;
+    -fx-font-weight: bold;
+}
+
+/* ===== Tela do passo a passo ===== */
+.matriz-cabecalho-k {
+    -fx-background-color: #F5B800;
+    -fx-text-fill: #0B2A5B;
+}
+
+.matriz-linha-k {
+    -fx-border-color: #F5B800;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+}
