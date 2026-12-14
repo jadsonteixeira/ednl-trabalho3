@@ -7,6 +7,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.chart.LineChart;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
@@ -39,7 +40,7 @@ public class TelaTempo extends VBox {
     private final Label resumo = new Label();
     private final Button botaoMedir = new Button("Medir novamente");
 
-    private BarChart<String, Number> grafico;
+    private LineChart<Number, Number> grafico;
 
     public TelaTempo(Runnable aoVoltar) {
         getStyleClass().add("tela");
@@ -136,36 +137,25 @@ public class TelaTempo extends VBox {
         return coluna;
     }
 
-    private BarChart<String, Number> criarGrafico() {
-
-        CategoryAxis eixoX = new CategoryAxis();
-        eixoX.setLabel("Tamanho da rede");
+    private LineChart<Number, Number> criarGrafico() {
+        NumberAxis eixoX = new NumberAxis();
+        eixoX.setLabel("Estações (n)");
+        eixoX.setForceZeroInRange(false); // o eixo começa perto de 10, não em 0
+        eixoX.setMinorTickVisible(false);
+        eixoX.setTickLabelFormatter(formatadorDeNumero("%.0f"));
 
         NumberAxis eixoY = new NumberAxis();
+        eixoY.setLabel("Operações (n³)");
+        eixoY.setTickLabelFormatter(formatadorDeNumero("%,.0f"));
 
-        eixoY.setLabel("Tempo médio (s)");
-
-        eixoY.setTickLabelFormatter(new StringConverter<Number>() {
-            @Override
-            public String toString(Number valor) {
-                return String.format("%.6f", valor.doubleValue());
-            }
-
-            @Override
-            public Number fromString(String texto) {
-                return null; // não usado: o eixo só exibe números, ninguém digita nele
-            }
-        });
-
-        grafico = new BarChart<>(eixoX, eixoY);
-        grafico.setTitle("Tempo médio por execução");
-        grafico.setLegendVisible(false); // só há uma série, a legenda seria redundante
+        grafico = new LineChart<>(eixoX, eixoY);
+        grafico.setTitle("Crescimento do número de operações");
+        grafico.setLegendVisible(true); // duas séries: a curva e os pontos dos arquivos
         grafico.setAnimated(false);
-        grafico.setCategoryGap(40);      // espaço entre as barras
         grafico.getStyleClass().add("grafico-tempo");
 
-        grafico.setPrefSize(560, 250);
-        grafico.setMinSize(380, 250);
+        grafico.setPrefSize(560, 270);
+        grafico.setMinSize(380, 270);
         HBox.setHgrow(grafico, Priority.ALWAYS); // ocupa o espaço que sobrar ao lado da tabela
         return grafico;
     }
@@ -178,7 +168,7 @@ public class TelaTempo extends VBox {
         status.setText("Medindo... leva alguns segundos.");
         resumo.setText("");
         tabela.getItems().clear();
-        grafico.getData().clear(); // >>> ADICIONAR: esvazia o gráfico junto com a tabela
+        grafico.getData().clear();
 
         long inicio = System.nanoTime();
 
@@ -206,16 +196,10 @@ public class TelaTempo extends VBox {
     }
 
     private void mostrarResultado(List<Medicao> resultado, double segundos) {
+
         tabela.getItems().setAll(resultado);
 
-        // O gráfico recebe os mesmos resultados da tabela (uma barra por arquivo)
-        XYChart.Series<String, Number> serie = new XYChart.Series<>();
-        for (Medicao medicao : resultado) {
-
-            serie.getData().add(new XYChart.Data<String, Number>(
-                    medicao.estacoes() + " estações", medicao.mediaMicros() / 1_000_000.0));
-        }
-        grafico.getData().setAll(List.of(serie));
+        preencherGrafico(resultado);
 
         finalizar();
 
@@ -247,5 +231,50 @@ public class TelaTempo extends VBox {
 
     private long operacoes(int estacoes) {
         return (long) estacoes * estacoes * estacoes; // o Floyd-Warshall tem 3 laços aninhados: n × n × n
+    }
+
+    private void preencherGrafico(List<Medicao> resultado) {
+        XYChart.Series<Number, Number> curva = new XYChart.Series<>();
+        curva.setName("Operações = n³");
+
+        XYChart.Series<Number, Number> pontos = new XYChart.Series<>();
+        pontos.setName("Arquivos testados");
+
+        if (!resultado.isEmpty()) {
+            int menor = resultado.get(0).estacoes();
+            int maior = resultado.get(resultado.size() - 1).estacoes();
+
+            // A curva: calculamos n³ para vários valores de n entre o menor e o maior arquivo
+            int passo = Math.max(1, (maior - menor) / 40);
+            for (int n = menor; n <= maior; n += passo) {
+                curva.getData().add(new XYChart.Data<Number, Number>(n, operacoes(n)));
+            }
+            if ((maior - menor) % passo != 0) { // garante que o maior arquivo termine a curva
+                curva.getData().add(new XYChart.Data<Number, Number>(maior, operacoes(maior)));
+            }
+
+            // Os pontos: um para cada arquivo
+            for (Medicao medicao : resultado) {
+                pontos.getData().add(new XYChart.Data<Number, Number>(
+                        medicao.estacoes(), operacoes(medicao.estacoes())));
+            }
+        }
+
+        grafico.getData().setAll(List.of(curva, pontos));
+    }
+
+    private StringConverter<Number> formatadorDeNumero(String formato) {
+
+        return new StringConverter<Number>() {
+            @Override
+            public String toString(Number valor) {
+                return String.format(formato, valor.doubleValue());
+            }
+
+            @Override
+            public Number fromString(String texto) {
+                return null; // não usado: o eixo só exibe números, ninguém digita nele
+            }
+        };
     }
 }

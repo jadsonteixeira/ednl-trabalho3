@@ -314,13 +314,34 @@
     -fx-border-radius: 6;
 }
 
-/* ===== Gráfico da tela de tempo ===== */
-.grafico-tempo .default-color0.chart-bar {
-    -fx-bar-fill: #1565C0;
+/* ===== Gráfico de linhas da tela de tempo ===== */
+
+/* Série 0: a curva n³ (azul, sem bolinhas nos pontos) */
+.grafico-tempo .default-color0.chart-series-line {
+    -fx-stroke: #1565C0;
+    -fx-stroke-width: 3px;
 }
 
-.grafico-tempo .chart-title {
-    -fx-text-fill: #0B2A5B;
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
+.grafico-tempo .default-color0.chart-line-symbol {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.grafico-tempo .default-color0.chart-legend-item-symbol {
+    -fx-background-color: #1565C0;
+}
+
+/* Série 1: os arquivos testados (só os pontos vermelhos, sem linha entre eles) */
+.grafico-tempo .default-color1.chart-series-line {
+    -fx-stroke: transparent;
+}
+
+.grafico-tempo .default-color1.chart-line-symbol {
+    -fx-background-color: #E3262E, white;
+    -fx-padding: 6px;
+}
+
+.grafico-tempo .default-color1.chart-legend-item-symbol {
+    -fx-background-color: #E3262E;
 }
