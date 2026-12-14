@@ -7,6 +7,10 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
@@ -16,6 +20,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 import metro.MedidorTempo;
 import metro.MedidorTempo.Medicao;
 
@@ -23,7 +28,7 @@ public class TelaTempo extends VBox {
 
     private static final String PASTA_DADOS = "dados";
 
-    // >>> AJUSTE AQUI: a comparação usa só estes três arquivos (qualquer outro .json da pasta é ignorado)
+    // A comparação usa só estes três arquivos (qualquer outro .json da pasta é ignorado)
     private static final List<String> ARQUIVOS = List.of("metro-10.json", "metro-20.json", "metro-50.json");
 
     private static final int REPETICOES = 1000; // execuções em cada lote de medição
@@ -34,8 +39,7 @@ public class TelaTempo extends VBox {
     private final Label resumo = new Label();
     private final Button botaoMedir = new Button("Medir novamente");
 
-    // >>> AJUSTE AQUI: o campo "medicoes" e o método "menor()" foram removidos,
-    // pois só serviam para as colunas "× o menor", que saíram da tabela.
+    private BarChart<String, Number> grafico;
 
     public TelaTempo(Runnable aoVoltar) {
         getStyleClass().add("tela");
@@ -74,17 +78,20 @@ public class TelaTempo extends VBox {
         resumo.setStyle("-fx-font-size: 16px;"); // o estilo "destaque" é grande demais para uma frase
         resumo.setWrapText(true);
 
-        // >>> AJUSTE AQUI: texto da nota agora fala em segundos (antes citava microssegundos)
         Label nota = new Label("Tempos em segundos, por execução do algoritmo. Cada tempo é a mediana de "
                 + MedidorTempo.LOTES + " lotes de " + REPETICOES + " execuções, medidos depois de um"
                 + " aquecimento da JVM. Por isso os valores variam um pouco de uma medição para outra.");
         nota.getStyleClass().add("resultado-info");
         nota.setWrapText(true);
 
+        HBox tabelaEGrafico = new HBox(20, criarTabela(), criarGrafico());
+        tabelaEGrafico.setAlignment(Pos.TOP_LEFT);
+        tabelaEGrafico.setFillHeight(false); // cada um mantém a sua própria altura
+
         VBox painel = new VBox(14,
                 Componentes.criarTituloPainel("Comparação do Floyd-Warshall entre os arquivos"),
                 barraStatus,
-                criarTabela(),
+                tabelaEGrafico,
                 resumo,
                 nota);
         painel.getStyleClass().add("painel");
@@ -98,22 +105,23 @@ public class TelaTempo extends VBox {
     }
 
     private TableView<Medicao> criarTabela() {
-        // >>> AJUSTE AQUI: agora são só 4 colunas (saíram Trechos, "Tempo × o menor" e "n³ × o menor"),
-        // e o tempo médio aparece em segundos (microssegundos dividido por 1.000.000)
-        tabela.getColumns().add(criarColuna("Arquivo", 300, false, m -> m.arquivo()));
-        tabela.getColumns().add(criarColuna("Estações (n)", 240, true, m -> String.valueOf(m.estacoes())));
-        tabela.getColumns().add(criarColuna("Operações (n³)", 290, true,
+
+        tabela.getColumns().add(criarColuna("Arquivo", 150, false, m -> m.arquivo()));
+        tabela.getColumns().add(criarColuna("Estações (n)", 120, true, m -> String.valueOf(m.estacoes())));
+        tabela.getColumns().add(criarColuna("Operações (n³)", 150, true,
                 m -> String.format("%,d", operacoes(m.estacoes()))));
-        tabela.getColumns().add(criarColuna("Tempo médio", 340, true,
+        tabela.getColumns().add(criarColuna("Tempo médio", 170, true,
                 m -> String.format("%.7f s", m.mediaMicros() / 1_000_000.0)));
 
         tabela.setPlaceholder(new Label("Aguardando a medição..."));
 
-        // >>> AJUSTE AQUI: tabela maior (antes: altura 230 e letra e linhas no tamanho padrão)
-        tabela.setStyle("-fx-font-size: 17px;"); // letra maior
-        tabela.setFixedCellSize(56);             // altura de cada linha
-        tabela.setPrefHeight(300);               // altura total da tabela
-        tabela.setMinHeight(300);
+        tabela.setStyle("-fx-font-size: 15px;"); // letra
+        tabela.setFixedCellSize(46);             // altura de cada linha
+        tabela.setPrefHeight(200);               // altura total da tabela
+        tabela.setMinHeight(200);
+        tabela.setPrefWidth(596);                // largura total da tabela (o resto fica para o gráfico)
+        tabela.setMinWidth(596);
+        tabela.setMaxWidth(596);
         return tabela;
     }
 
@@ -128,6 +136,40 @@ public class TelaTempo extends VBox {
         return coluna;
     }
 
+    private BarChart<String, Number> criarGrafico() {
+
+        CategoryAxis eixoX = new CategoryAxis();
+        eixoX.setLabel("Tamanho da rede");
+
+        NumberAxis eixoY = new NumberAxis();
+
+        eixoY.setLabel("Tempo médio (s)");
+
+        eixoY.setTickLabelFormatter(new StringConverter<Number>() {
+            @Override
+            public String toString(Number valor) {
+                return String.format("%.6f", valor.doubleValue());
+            }
+
+            @Override
+            public Number fromString(String texto) {
+                return null; // não usado: o eixo só exibe números, ninguém digita nele
+            }
+        });
+
+        grafico = new BarChart<>(eixoX, eixoY);
+        grafico.setTitle("Tempo médio por execução");
+        grafico.setLegendVisible(false); // só há uma série, a legenda seria redundante
+        grafico.setAnimated(false);
+        grafico.setCategoryGap(40);      // espaço entre as barras
+        grafico.getStyleClass().add("grafico-tempo");
+
+        grafico.setPrefSize(560, 250);
+        grafico.setMinSize(380, 250);
+        HBox.setHgrow(grafico, Priority.ALWAYS); // ocupa o espaço que sobrar ao lado da tabela
+        return grafico;
+    }
+
     // ===== Medição =====
 
     private void medir() {
@@ -136,6 +178,7 @@ public class TelaTempo extends VBox {
         status.setText("Medindo... leva alguns segundos.");
         resumo.setText("");
         tabela.getItems().clear();
+        grafico.getData().clear(); // >>> ADICIONAR: esvazia o gráfico junto com a tabela
 
         long inicio = System.nanoTime();
 
@@ -143,7 +186,6 @@ public class TelaTempo extends VBox {
         Task<List<Medicao>> tarefa = new Task<>() {
             @Override
             protected List<Medicao> call() {
-                // >>> AJUSTE AQUI: antes chamava MedidorTempo.medirPasta(PASTA_DADOS, REPETICOES)
                 return MedidorTempo.medirArquivos(PASTA_DADOS, ARQUIVOS, REPETICOES);
             }
         };
@@ -164,8 +206,17 @@ public class TelaTempo extends VBox {
     }
 
     private void mostrarResultado(List<Medicao> resultado, double segundos) {
-        // >>> AJUSTE AQUI: removida a linha "medicoes = resultado;"
         tabela.getItems().setAll(resultado);
+
+        // O gráfico recebe os mesmos resultados da tabela (uma barra por arquivo)
+        XYChart.Series<String, Number> serie = new XYChart.Series<>();
+        for (Medicao medicao : resultado) {
+
+            serie.getData().add(new XYChart.Data<String, Number>(
+                    medicao.estacoes() + " estações", medicao.mediaMicros() / 1_000_000.0));
+        }
+        grafico.getData().setAll(List.of(serie));
+
         finalizar();
 
         if (resultado.isEmpty()) {

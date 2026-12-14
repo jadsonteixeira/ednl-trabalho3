@@ -313,3 +313,14 @@
     -fx-border-width: 2;
     -fx-border-radius: 6;
 }
+
+/* ===== Gráfico da tela de tempo ===== */
+.grafico-tempo .default-color0.chart-bar {
+    -fx-bar-fill: #1565C0;
+}
+
+.grafico-tempo .chart-title {
+    -fx-text-fill: #0B2A5B;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
